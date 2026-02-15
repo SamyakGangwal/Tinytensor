@@ -3,9 +3,9 @@ use super::storage::Storage;
 /// The core data structure of our TinyTensor.
 #[derive(Debug, Clone)]
 pub struct Tensor {
-    storage: Storage,
-    shape: Vec<usize>,
-    strides: Vec<usize>,
+    pub storage: Storage,
+    pub shape: Vec<usize>,
+    pub strides: Vec<usize>,
 }
 
 impl Tensor {
@@ -31,8 +31,43 @@ impl Tensor {
 
         Self {
             storage: Storage::new(data),
+            strides: Self::compute_strides(&shape),
             shape,
-            strides: vec![0; shape.len()],
         }
+        
+    }
+    
+    fn compute_strides(shape: &[usize]) -> Vec<usize> {
+        let mut stride_product = shape.iter().product();
+        
+        let mut strides: Vec<usize> = Vec::new();
+        
+        shape.iter().for_each(|s| {
+            stride_product = stride_product / s;
+            strides.push(stride_product);
+        });
+        
+        strides
+    }
+}
+
+
+// Tests
+// 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_tensor_creation() {
+        let data = vec![1.0, 2.0, 3.0, 4.0];
+        let shape = vec![2, 2];
+
+        let tensor = Tensor::new(data, shape);
+
+        assert_eq!(tensor.storage, Storage::new(vec![1.0f32, 2.0f32, 3.0f32, 4.0f32]));
+        assert_eq!(tensor.shape, &[2, 2]);
+        assert_eq!(tensor.strides, &[2, 1]);
     }
 }

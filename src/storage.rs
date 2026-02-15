@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 /// A contiguous block of memory holding float data.
 /// This is a lightweight wrapper around an Arc, making it cheap to clone.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Storage {
     data: Arc<Vec<f32>>,
 }
